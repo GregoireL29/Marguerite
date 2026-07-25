@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { useUserProfile } from "@/components/AppShell";
 import { VariationPct } from "@/components/VariationPct";
+import { Disclosure, PageHeading, Section, SectionLabel, Stat } from "@/components/ds";
 import {
   type Periode,
   PERIODES,
@@ -462,19 +463,10 @@ export function ManagerIndicateurs({ boutiqueId }: { boutiqueId?: string }) {
     ? buildDiagnosticObjectif(caCurrent, panierCurrent, objectif)
     : buildDiagnostic(caPct, freqPct, panierPct, referenceLabel);
 
-  // Tendance du CA pour teinter le bilan : en mode objectif, seul un
-  // objectif atteint est signalé (pas de rouge en cours de période, le
-  // retard n'est pas une baisse).
-  const caTendance = isObjectifMode
-    ? caPctAtteint !== null && caPctAtteint >= 100
-      ? "up"
-      : null
-    : classify(caPct);
-
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-4 py-10 sm:px-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-xl font-medium text-foreground">Indicateurs</h1>
+        <PageHeading>Indicateurs</PageHeading>
         <div className="flex items-center gap-2">
           <button
             onClick={exporterExcel}
@@ -492,64 +484,66 @@ export function ManagerIndicateurs({ boutiqueId }: { boutiqueId?: string }) {
         </div>
       </div>
 
-      <div className="flex gap-1">
-        {PERIODES.map((p) => (
-          <button
-            key={p.value}
-            onClick={() => setPeriode(p.value)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-              periode === p.value
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-border/40"
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => setAnchor((a) => navigateAnchor(periode, a, -1))}
-          className="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground hover:bg-border/40"
-          aria-label="Période précédente"
-        >
-          &lsaquo;
-        </button>
-        <span className="text-sm font-medium capitalize text-foreground">
-          {formatRangeLabel(periode, start, end)}
-        </span>
-        <button
-          onClick={() => setAnchor((a) => navigateAnchor(periode, a, 1))}
-          className="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground hover:bg-border/40"
-          aria-label="Période suivante"
-        >
-          &rsaquo;
-        </button>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">Comparer à</p>
-        <div className="flex flex-wrap gap-1">
-          {COMPARISON_OPTIONS.map((opt) => (
+      <div className="flex flex-col gap-4">
+        <div className="flex gap-1">
+          {PERIODES.map((p) => (
             <button
-              key={opt.value}
-              onClick={() => setComparisonMode(opt.value)}
-              disabled={opt.value === "objectif" && periode === "jour"}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-30 ${
-                comparisonMode === opt.value
+              key={p.value}
+              onClick={() => setPeriode(p.value)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                periode === p.value
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:bg-border/40"
               }`}
             >
-              {opt.label}
+              {p.label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-faint-foreground">
-          Comparaison active :{" "}
-          {COMPARISON_OPTIONS.find((o) => o.value === comparisonMode)?.label}
-        </p>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setAnchor((a) => navigateAnchor(periode, a, -1))}
+            className="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground hover:bg-border/40"
+            aria-label="Période précédente"
+          >
+            &lsaquo;
+          </button>
+          <span className="text-sm font-medium capitalize text-foreground">
+            {formatRangeLabel(periode, start, end)}
+          </span>
+          <button
+            onClick={() => setAnchor((a) => navigateAnchor(periode, a, 1))}
+            className="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground hover:bg-border/40"
+            aria-label="Période suivante"
+          >
+            &rsaquo;
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-muted-foreground">Comparer à</p>
+          <div className="flex flex-wrap gap-1">
+            {COMPARISON_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setComparisonMode(opt.value)}
+                disabled={opt.value === "objectif" && periode === "jour"}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-30 ${
+                  comparisonMode === opt.value
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:bg-border/40"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-faint-foreground">
+            Comparaison active :{" "}
+            {COMPARISON_OPTIONS.find((o) => o.value === comparisonMode)?.label}
+          </p>
+        </div>
       </div>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -558,12 +552,9 @@ export function ManagerIndicateurs({ boutiqueId }: { boutiqueId?: string }) {
         <p className="text-sm text-muted-foreground">Chargement...</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <div className="rounded-md border border-border p-4">
-              <p className="text-xs text-muted-foreground">Chiffre d&apos;affaires</p>
-              <p className="text-2xl font-medium text-foreground">
-                {formatEuros(caCurrent)}
-              </p>
+          <div className="flex flex-col gap-10">
+            {/* Chiffre d'affaires — le seul chiffre "héros" de l'écran. */}
+            <Stat label="Chiffre d'affaires" value={formatEuros(caCurrent)} tier="hero">
               {isObjectifMode ? (
                 <p className="text-xs text-faint-foreground">
                   {objectif ? (
@@ -584,9 +575,7 @@ export function ManagerIndicateurs({ boutiqueId }: { boutiqueId?: string }) {
                   )}
                 </p>
               ) : (
-                <p className="text-xs">
-                  <VariationPct value={caPct} suffix={`vs ${referenceShortLabel}`} />
-                </p>
+                <VariationPct value={caPct} suffix={`vs ${referenceShortLabel}`} />
               )}
               {!isObjectifMode && objectif && (
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -597,264 +586,247 @@ export function ManagerIndicateurs({ boutiqueId }: { boutiqueId?: string }) {
                   %)
                 </p>
               )}
-            </div>
-            <div className="rounded-md border border-border p-4">
-              <p className="text-xs text-muted-foreground">Panier moyen</p>
-              <p className="text-2xl font-medium text-foreground">
-                {panierCurrent !== null
-                  ? formatEuros(panierCurrent)
-                  : "n/a"}
-              </p>
-              {isObjectifMode ? (
-                <p className="text-xs text-faint-foreground">
-                  {objectif ? (
-                    <>
-                      Objectif : {formatEuros(objectif.panier_moyen_cible)}
-                      {panierPctAtteint !== null && (
-                        <span
-                          className={
-                            panierPctAtteint >= 100
-                              ? "font-medium text-green-600 dark:text-green-400"
-                              : ""
-                          }
-                        >
-                          {" "}
-                          ({panierPctAtteint}% atteint)
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    "Aucun objectif défini pour cette période."
-                  )}
-                </p>
-              ) : (
-                <p className="text-xs">
-                  <VariationPct
-                    value={panierPct}
-                    suffix={`vs ${referenceShortLabel}`}
-                  />
-                </p>
-              )}
-              {!isObjectifMode && objectif && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Objectif : {formatEuros(objectif.panier_moyen_cible)}
-                  {panierCurrent !== null &&
-                    objectif.panier_moyen_cible > 0 &&
-                    ` (${Math.round(
-                      (panierCurrent / objectif.panier_moyen_cible) * 100
-                    )}%)`}
-                </p>
-              )}
-            </div>
-            <div className="rounded-md border border-border p-4">
-              <p className="text-xs text-muted-foreground">Nombre de tickets</p>
-              <p className="text-2xl font-medium text-foreground">{freqCurrent}</p>
-              {!isObjectifMode && (
-                <p className="text-xs">
-                  <VariationPct
-                    value={freqPct}
-                    suffix={`vs ${referenceShortLabel}`}
-                  />
-                </p>
-              )}
+            </Stat>
+
+            {/* Panier moyen / nombre de tickets — importants, mais nettement
+                en retrait par rapport au CA. */}
+            <div className="grid grid-cols-2 gap-10">
+              <Stat
+                label="Panier moyen"
+                value={panierCurrent !== null ? formatEuros(panierCurrent) : "n/a"}
+                tier="secondary"
+              >
+                {isObjectifMode ? (
+                  <p className="text-xs text-faint-foreground">
+                    {objectif ? (
+                      <>
+                        Objectif : {formatEuros(objectif.panier_moyen_cible)}
+                        {panierPctAtteint !== null && (
+                          <span
+                            className={
+                              panierPctAtteint >= 100
+                                ? "font-medium text-green-600 dark:text-green-400"
+                                : ""
+                            }
+                          >
+                            {" "}
+                            ({panierPctAtteint}% atteint)
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      "Aucun objectif défini pour cette période."
+                    )}
+                  </p>
+                ) : (
+                  <VariationPct value={panierPct} suffix={`vs ${referenceShortLabel}`} />
+                )}
+                {!isObjectifMode && objectif && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Objectif : {formatEuros(objectif.panier_moyen_cible)}
+                    {panierCurrent !== null &&
+                      objectif.panier_moyen_cible > 0 &&
+                      ` (${Math.round(
+                        (panierCurrent / objectif.panier_moyen_cible) * 100
+                      )}%)`}
+                  </p>
+                )}
+              </Stat>
+              <Stat label="Nombre de tickets" value={freqCurrent} tier="secondary">
+                {!isObjectifMode && (
+                  <VariationPct value={freqPct} suffix={`vs ${referenceShortLabel}`} />
+                )}
+              </Stat>
             </div>
           </div>
 
           {(panierArticleActif || tauxTransformationActif || tauxEncartementActif) && (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {panierArticleActif && (
-                <div className="rounded-md border border-border p-4">
-                  <p className="text-xs text-muted-foreground">Panier article</p>
-                  <p className="text-2xl font-medium text-foreground">
-                    {panierArticle !== null ? panierArticle.toFixed(1) : "n/a"}
-                  </p>
-                  {!isObjectifMode && (
-                    <p className="text-xs">
-                      <VariationPct
-                        value={panierArticlePct}
-                        suffix={`vs ${referenceShortLabel}`}
-                      />
-                    </p>
-                  )}
-                  <p className="text-xs text-faint-foreground">articles / ticket</p>
-                </div>
-              )}
-              {tauxTransformationActif && (
-                <div className="rounded-md border border-border p-4">
-                  <p className="text-xs text-muted-foreground">Taux de transformation</p>
-                  <p className="text-2xl font-medium text-foreground">
-                    {tauxTransformation !== null
-                      ? `${tauxTransformation.toFixed(1)}%`
-                      : "n/a"}
-                  </p>
-                  {!isObjectifMode && (
-                    <p className="text-xs">
-                      <VariationPct
-                        value={tauxTransformationPct}
-                        suffix={`vs ${referenceShortLabel}`}
-                      />
-                    </p>
-                  )}
-                  <p className="text-xs text-faint-foreground">tickets / visiteurs</p>
-                </div>
-              )}
-              {tauxEncartementActif && (
-                <div className="rounded-md border border-border p-4">
-                  <p className="text-xs text-muted-foreground">Taux d&apos;encartement</p>
-                  <p className="text-2xl font-medium text-foreground">
-                    {tauxEncartement !== null ? `${tauxEncartement.toFixed(1)}%` : "n/a"}
-                  </p>
-                  {!isObjectifMode && (
-                    <p className="text-xs">
-                      <VariationPct
-                        value={tauxEncartementPct}
-                        suffix={`vs ${referenceShortLabel}`}
-                      />
-                    </p>
-                  )}
-                  <p className="text-xs text-faint-foreground">cartes créées / ticket</p>
-                </div>
-              )}
-            </div>
+            <Section className="flex flex-col gap-6">
+              <SectionLabel muted>Indicateurs optionnels</SectionLabel>
+              <div className="grid grid-cols-3 gap-6">
+                {panierArticleActif && (
+                  <Stat
+                    label="Panier article"
+                    value={panierArticle !== null ? panierArticle.toFixed(1) : "n/a"}
+                    tier="tertiary"
+                  >
+                    <p className="text-xs text-faint-foreground">articles / ticket</p>
+                    {!isObjectifMode && (
+                      <div className="mt-1">
+                        <VariationPct
+                          value={panierArticlePct}
+                          suffix={`vs ${referenceShortLabel}`}
+                        />
+                      </div>
+                    )}
+                  </Stat>
+                )}
+                {tauxTransformationActif && (
+                  <Stat
+                    label="Taux de transformation"
+                    value={
+                      tauxTransformation !== null ? `${tauxTransformation.toFixed(1)}%` : "n/a"
+                    }
+                    tier="tertiary"
+                  >
+                    <p className="text-xs text-faint-foreground">tickets / visiteurs</p>
+                    {!isObjectifMode && (
+                      <div className="mt-1">
+                        <VariationPct
+                          value={tauxTransformationPct}
+                          suffix={`vs ${referenceShortLabel}`}
+                        />
+                      </div>
+                    )}
+                  </Stat>
+                )}
+                {tauxEncartementActif && (
+                  <Stat
+                    label="Taux d'encartement"
+                    value={tauxEncartement !== null ? `${tauxEncartement.toFixed(1)}%` : "n/a"}
+                    tier="tertiary"
+                  >
+                    <p className="text-xs text-faint-foreground">cartes créées / ticket</p>
+                    {!isObjectifMode && (
+                      <div className="mt-1">
+                        <VariationPct
+                          value={tauxEncartementPct}
+                          suffix={`vs ${referenceShortLabel}`}
+                        />
+                      </div>
+                    )}
+                  </Stat>
+                )}
+              </div>
+            </Section>
           )}
 
-          <div
-            className={`rounded-md border-l-4 bg-card p-4 ${
-              caTendance === "up"
-                ? "border-green-600 dark:border-green-400"
-                : caTendance === "down"
-                  ? "border-red-600 dark:border-red-400"
-                  : "border-border"
-            }`}
-          >
-            <p className="text-xs font-medium text-muted-foreground">Bilan</p>
-            <p className="mt-1 text-sm text-foreground">
+          <Section className="flex flex-col gap-1">
+            <SectionLabel>Bilan</SectionLabel>
+            <p className="text-base leading-relaxed text-foreground">
               {renderDiagnostic(diagnostic)}
             </p>
-          </div>
+          </Section>
 
-          {periode !== "jour" && (
-            <form
-              onSubmit={handleSaveObjectif}
-              className="flex flex-col gap-3 rounded-md border border-border p-4"
-            >
-              <p className="text-sm font-medium text-foreground">
-                Objectif pour cette période
-              </p>
-              <div className="flex gap-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <label htmlFor="ca_cible" className="text-sm text-muted-foreground">
-                    CA cible (€)
-                  </label>
-                  <input
-                    id="ca_cible"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    required
-                    value={caCible}
-                    onChange={(e) => setCaCible(e.target.value)}
-                    className="rounded-md border border-border px-3 py-2 text-sm outline-none focus:border-accent"
-                  />
+          <Disclosure summary="Réglages">
+            {periode !== "jour" && (
+              <form onSubmit={handleSaveObjectif} className="flex flex-col gap-3">
+                <p className="text-sm font-medium text-foreground">
+                  Objectif pour cette période
+                </p>
+                <div className="flex gap-3">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <label htmlFor="ca_cible" className="text-sm text-muted-foreground">
+                      CA cible (€)
+                    </label>
+                    <input
+                      id="ca_cible"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      required
+                      value={caCible}
+                      onChange={(e) => setCaCible(e.target.value)}
+                      className="rounded-md border border-border px-3 py-2 text-sm outline-none focus:border-accent"
+                    />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <label
+                      htmlFor="panier_cible"
+                      className="text-sm text-muted-foreground"
+                    >
+                      Panier moyen cible (€)
+                    </label>
+                    <input
+                      id="panier_cible"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      required
+                      value={panierCible}
+                      onChange={(e) => setPanierCible(e.target.value)}
+                      className="rounded-md border border-border px-3 py-2 text-sm outline-none focus:border-accent"
+                    />
+                  </div>
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <label
-                    htmlFor="panier_cible"
-                    className="text-sm text-muted-foreground"
-                  >
-                    Panier moyen cible (€)
-                  </label>
-                  <input
-                    id="panier_cible"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    required
-                    value={panierCible}
-                    onChange={(e) => setPanierCible(e.target.value)}
-                    className="rounded-md border border-border px-3 py-2 text-sm outline-none focus:border-accent"
-                  />
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={saving}
-                className="self-start rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
-              >
-                {saving
-                  ? "Enregistrement..."
-                  : objectif
-                    ? "Mettre à jour l'objectif"
-                    : "Définir l'objectif"}
-              </button>
-            </form>
-          )}
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="self-start rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
+                >
+                  {saving
+                    ? "Enregistrement..."
+                    : objectif
+                      ? "Mettre à jour l'objectif"
+                      : "Définir l'objectif"}
+                </button>
+              </form>
+            )}
 
-          <div className="flex flex-col gap-3 rounded-md border border-border p-4">
-            <h2 className="text-sm font-medium text-foreground">
-              Indicateurs optionnels
-            </h2>
-            <label className="flex items-start gap-2 text-sm text-foreground">
-              <input
-                type="checkbox"
-                checked={panierArticleActif}
-                disabled={savingReglages}
-                onChange={(e) =>
-                  handleToggleIndicateurOptionnel(
-                    "indicateur_panier_article_actif",
-                    e.target.checked
-                  )
-                }
-                className="mt-0.5"
-              />
-              <span>
-                Panier article
-                <span className="block text-xs text-muted-foreground">
-                  Nombre moyen d&apos;articles par ticket.
+            <div className="flex flex-col gap-3">
+              <p className="text-sm font-medium text-foreground">Indicateurs optionnels</p>
+              <label className="flex items-start gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={panierArticleActif}
+                  disabled={savingReglages}
+                  onChange={(e) =>
+                    handleToggleIndicateurOptionnel(
+                      "indicateur_panier_article_actif",
+                      e.target.checked
+                    )
+                  }
+                  className="mt-0.5"
+                />
+                <span>
+                  Panier article
+                  <span className="block text-xs text-muted-foreground">
+                    Nombre moyen d&apos;articles par ticket.
+                  </span>
                 </span>
-              </span>
-            </label>
-            <label className="flex items-start gap-2 text-sm text-foreground">
-              <input
-                type="checkbox"
-                checked={tauxTransformationActif}
-                disabled={savingReglages}
-                onChange={(e) =>
-                  handleToggleIndicateurOptionnel(
-                    "indicateur_taux_transformation_actif",
-                    e.target.checked
-                  )
-                }
-                className="mt-0.5"
-              />
-              <span>
-                Taux de transformation
-                <span className="block text-xs text-muted-foreground">
-                  Part des visiteurs qui achètent (tickets / visiteurs).
+              </label>
+              <label className="flex items-start gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={tauxTransformationActif}
+                  disabled={savingReglages}
+                  onChange={(e) =>
+                    handleToggleIndicateurOptionnel(
+                      "indicateur_taux_transformation_actif",
+                      e.target.checked
+                    )
+                  }
+                  className="mt-0.5"
+                />
+                <span>
+                  Taux de transformation
+                  <span className="block text-xs text-muted-foreground">
+                    Part des visiteurs qui achètent (tickets / visiteurs).
+                  </span>
                 </span>
-              </span>
-            </label>
-            <label className="flex items-start gap-2 text-sm text-foreground">
-              <input
-                type="checkbox"
-                checked={tauxEncartementActif}
-                disabled={savingReglages}
-                onChange={(e) =>
-                  handleToggleIndicateurOptionnel(
-                    "indicateur_taux_encartement_actif",
-                    e.target.checked
-                  )
-                }
-                className="mt-0.5"
-              />
-              <span>
-                Taux d&apos;encartement
-                <span className="block text-xs text-muted-foreground">
-                  Part des tickets avec création d&apos;une carte de fidélité.
+              </label>
+              <label className="flex items-start gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={tauxEncartementActif}
+                  disabled={savingReglages}
+                  onChange={(e) =>
+                    handleToggleIndicateurOptionnel(
+                      "indicateur_taux_encartement_actif",
+                      e.target.checked
+                    )
+                  }
+                  className="mt-0.5"
+                />
+                <span>
+                  Taux d&apos;encartement
+                  <span className="block text-xs text-muted-foreground">
+                    Part des tickets avec création d&apos;une carte de fidélité.
+                  </span>
                 </span>
-              </span>
-            </label>
-          </div>
+              </label>
+            </div>
+          </Disclosure>
         </>
       )}
     </main>
